@@ -27,7 +27,7 @@ def bellman_backward(state, values):
                 next_state = transition(state, action, dice_roll)
                 future_costs.append(values[next_state])
 
-            best_future_cost = min(future_costs)
+            best_future_cost = max(future_costs)
 
         expected_future_cost += best_future_cost / DICE_FACES
 

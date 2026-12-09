@@ -1,3 +1,9 @@
+from game.actions import get_legal_actions
+from game.config import DICE_FACES
+from mdp.bellman import bellman_backward
+from mdp.transitions import transition
+
+
 """
 Value Iteration for MDP :
 
@@ -18,35 +24,45 @@ Value Iteration for MDP :
 """
 
 
-def value_iteration(states, actions, transition_function, reward_function, discount_factor=1.0, epsilon=1e-6):
-    """
-    states : list of all possible states in the MDP
-    actions : dict mapping each state to a list of available actions in that state
-    transition_function : function that takes a state and an action and returns a dict mapping next states to their probabilities
-    reward_function : function that takes a state and an action and returns the immediate
-    reward : reward for taking that action in that state
-    discount_factor : discount factor for future rewards (default is 1.0)
-    epsilon : threshold for convergence (default is 1e-6)
-    """
-    values = {state: 0 for state in states}
-    
-    while True:
-        delta = 0
+def extract_policy(states, values):
+    """Extract optimal policy"""
+
+    policy = {}
+    for state in states:
+        if state.is_final_state():
+            policy[state] = {d: None for d in range(1, DICE_FACES + 1)}
+            continue
+
+        state_policy = {}
+        for dice_roll in range(1, DICE_FACES + 1):
+            legal_actions = get_legal_actions(state, dice_roll)
+            if not legal_actions:
+                state_policy[dice_roll] = None
+            else:
+                state_policy[dice_roll] = max(
+                    legal_actions,
+                    key=lambda action: values[transition(state, action, dice_roll)],
+                )
+        policy[state] = state_policy
+    return policy
+
+
+def value_iteration(states, epsilon=1e-6, max_iterations=10000):
+    """Run Value Iteration on the Ludo MDP using bellman_backward."""
+    values = {state: 0.0 for state in states}
+
+    for iteration in range(1, max_iterations + 1):
+        delta = 0.0
+        new_values = {}
 
         for state in states:
-            v = values[state]
-            max_value = float('-inf')
-        
-            for action in actions[state]:
-                expected_value = sum(transition_function(state, action, next_state) * values[next_state] for next_state in states)
-                value = reward_function(state, action) + discount_factor * expected_value
-                max_value = max(max_value, value)
+            new_v = bellman_backward(state, values)
+            new_values[state] = new_v
+            delta = max(delta, abs(values[state] - new_v))
 
-            values[state] = max_value # type: ignore
-            delta = max(delta, abs(v - values[state]))
-
+        values = new_values
         if delta < epsilon:
-            policy = {state: max(actions[state], key=lambda action: sum(transition_function(state, action, next_state) * values[next_state] for next_state in states)) for state in states}
             break
 
-    return values, policy
+    policy = extract_policy(states, values)
+    return values, policy, iteration

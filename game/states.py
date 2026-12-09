@@ -3,7 +3,16 @@ from game.config import INITIAL_POSITION, FINAL_POSITION, NUMBER_OF_TOKENS
 
 class GameState:
     def __init__(self, positions=None):
-        self.positions = positions if positions is not None else (INITIAL_POSITION,) * 4
+        self.positions = positions if positions is not None else (INITIAL_POSITION,) * NUMBER_OF_TOKENS
+
+    def __eq__(self, other):
+        return isinstance(other, GameState) and self.positions == other.positions
+
+    def __hash__(self):
+        return hash(self.positions)
+
+    def __repr__(self):
+        return f"GameState({self.positions})"
 
     def move_token(self, token_chosen, result_dice):
         token_index = token_chosen - 1
