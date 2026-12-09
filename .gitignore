@@ -1,0 +1,4 @@
+.pytest_cache
+.venv
+game/__pycache__
+tests/__pycache__
