@@ -7,6 +7,10 @@ class GameState:
 
     def move_token(self, token_chosen, result_dice):
         token_index = token_chosen - 1
+        
+        if not is_legal_move_token(self.positions[token_index], result_dice):
+            raise ValueError(f"Token {token_chosen} cannot be moved with dice roll {result_dice}.")
+        
         if is_legal_move_token(self.positions[token_index], result_dice):
             if self.positions[token_index] == INITIAL_POSITION:
                 new_position = 1
