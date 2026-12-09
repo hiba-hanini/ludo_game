@@ -1,5 +1,5 @@
 
-from game.states import INITIAL_POSITION, FINAL_POSITION
+from game.config import FINAL_POSITION, INITIAL_POSITION
 
 def is_legal_move_token(position, dice):    
     if position == FINAL_POSITION:

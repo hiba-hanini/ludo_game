@@ -1,2 +1,18 @@
-FINAL_POSITION = 57
-INITIAL_POSITION = 0
+from game.rules import is_legal_move_token
+from game.config import INITIAL_POSITION, FINAL_POSITION
+
+class GameState:
+    def __init__(self, positions=None):
+        self.positions = positions if positions is not None else (INITIAL_POSITION,) * 4
+
+    def move_token(self, token_chosen, result_dice):
+        token_index = token_chosen - 1
+        if is_legal_move_token(self.positions[token_index], result_dice):
+            if self.positions[token_index] == INITIAL_POSITION:
+                new_position = 1
+            else:
+                new_position = self.positions[token_index] + result_dice
+            return GameState(positions=self.positions[:token_index] + (new_position,) + self.positions[token_index + 1:])
+
+    def is_final_state(self):
+        return all(pos == FINAL_POSITION for pos in self.positions)
