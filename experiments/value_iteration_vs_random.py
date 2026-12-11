@@ -3,6 +3,7 @@ from game.states import GameState
 from mdp.value_iteration import value_iteration
 from game.actions import get_legal_actions 
 import random
+import numpy as np
 
 def simulation():
     initial_state_VI = GameState()
@@ -39,24 +40,23 @@ def simulation():
 
 
 def monte_carlo_simulation(num_simulations=100):
-    total_rounds_VI = 0
-    total_rounds_random = 0
+    vi_rolls = []
+    random_rolls = []
 
     for _ in range(num_simulations):
         rounds_VI, rounds_random = simulation()
-        total_rounds_VI += rounds_VI
-        total_rounds_random += rounds_random
+        vi_rolls.append(rounds_VI)
+        random_rolls.append(rounds_random)
 
-    average_rounds_VI = total_rounds_VI / num_simulations
-    average_rounds_random = total_rounds_random / num_simulations
-
-    return average_rounds_VI, average_rounds_random
+    return np.array(vi_rolls), np.array(random_rolls)
 
 
 
 def main():
     num_simulations = 100
-    average_rounds_VI, average_rounds_random = monte_carlo_simulation(num_simulations=num_simulations)
+    vi_rolls, random_rolls = monte_carlo_simulation(num_simulations=num_simulations)
+    average_rounds_VI = np.mean(vi_rolls)
+    average_rounds_random = np.mean(random_rolls)
     print(f"After {num_simulations} simulations:")
     print(f"Average rounds to reach final state using Value Iteration: {average_rounds_VI}")
     print(f"Average rounds to reach final state using Random Policy: {average_rounds_random}")
