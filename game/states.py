@@ -3,7 +3,14 @@ from game.config import INITIAL_POSITION, FINAL_POSITION, NUMBER_OF_TOKENS
 
 class GameState:
     def __init__(self, positions=None):
-        self.positions = positions if positions is not None else (INITIAL_POSITION,) * NUMBER_OF_TOKENS
+        if positions is None:
+            self.positions = tuple(INITIAL_POSITION for _ in range(NUMBER_OF_TOKENS))
+        else:
+            assert len(positions) == NUMBER_OF_TOKENS, f"Expected {NUMBER_OF_TOKENS} positions, got {len(positions)}"
+            assert all(isinstance(pos, int) for pos in positions), "All positions must be integers."
+            assert all(INITIAL_POSITION <= pos <= FINAL_POSITION for pos in positions), f"All positions must be between {INITIAL_POSITION} and {FINAL_POSITION}."
+            self.positions = tuple(positions)
+
 
     def __eq__(self, other):
         return isinstance(other, GameState) and self.positions == other.positions
@@ -12,7 +19,10 @@ class GameState:
         return hash(self.positions)
 
     def __repr__(self):
-        return f"GameState({self.positions})"
+        text = "GameState :"
+        for i in range(NUMBER_OF_TOKENS):
+            text += f" Token {i + 1}: {self.positions[i]}"
+        return text
 
     def move_token(self, token_chosen, result_dice):
         token_index = token_chosen - 1
