@@ -2,3 +2,4 @@
 .venv
 game/__pycache__
 tests/__pycache__
+mdp/__pycache__

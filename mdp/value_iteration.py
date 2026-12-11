@@ -39,7 +39,7 @@ def extract_policy(states, values):
             if not legal_actions:
                 state_policy[dice_roll] = None
             else:
-                state_policy[dice_roll] = max(
+                state_policy[dice_roll] = min(
                     legal_actions,
                     key=lambda action: values[transition(state, action, dice_roll)],
                 )

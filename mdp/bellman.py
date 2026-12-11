@@ -22,13 +22,11 @@ def bellman_backward(state, values):
             best_future_cost = values[state]
         else:
             future_costs = []
+            best_future_value = min(
+                values[transition(state, action, dice_roll)]
+                for action in legal_actions
+            )
 
-            for action in legal_actions:
-                next_state = transition(state, action, dice_roll)
-                future_costs.append(values[next_state])
-
-            best_future_cost = max(future_costs)
-
-        expected_future_cost += best_future_cost / DICE_FACES
+        expected_future_cost += best_future_value / DICE_FACES
 
     return reward_function(state) + expected_future_cost
