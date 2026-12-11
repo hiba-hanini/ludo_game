@@ -1,5 +1,6 @@
 from game.rules import is_legal_move_token
 from game.config import INITIAL_POSITION, FINAL_POSITION, NUMBER_OF_TOKENS
+from itertools import product
 
 class GameState:
     def __init__(self, positions=None):
@@ -23,6 +24,10 @@ class GameState:
         for i in range(NUMBER_OF_TOKENS):
             text += f" Token {i + 1}: {self.positions[i]}"
         return text
+
+    def get_all_states(self):
+        all_states = [GameState(positions=pos) for pos in product(range(INITIAL_POSITION, FINAL_POSITION + 1), repeat=NUMBER_OF_TOKENS)]
+        return all_states
 
     def move_token(self, token_chosen, result_dice):
         token_index = token_chosen - 1

@@ -19,9 +19,8 @@ def bellman_backward(state, values):
         legal_actions = get_legal_actions(state, dice_roll)
 
         if not legal_actions:
-            best_future_cost = values[state]
+            best_future_value = values[state]
         else:
-            future_costs = []
             best_future_value = min(
                 values[transition(state, action, dice_roll)]
                 for action in legal_actions

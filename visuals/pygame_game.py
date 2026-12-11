@@ -62,13 +62,7 @@ class LudoGameController:
             self._init_ai_policy()
 
     def _init_ai_policy(self) -> None:
-        final_pos = config.FINAL_POSITION
-        num_tokens = config.NUMBER_OF_TOKENS
-
-        all_states = [
-            GameState(positions=pos)
-            for pos in product(range(final_pos + 1), repeat=num_tokens)
-        ]
+        all_states = self.state.get_all_states()
         values, self.policy, iters = value_iteration(all_states, epsilon=1e-6)
         self.message = (
             f"AI ready ({iters} iters, E[turns]={-values[self.state]:.2f}). Press SPACE!"
