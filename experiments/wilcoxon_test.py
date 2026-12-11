@@ -1,5 +1,5 @@
 import numpy as np
-from scipy.stats import wilcoxon, ttest_rel
+from scipy.stats import wilcoxon
 from experiments.value_iteration_vs_random import monte_carlo_simulation
 
 # One value per paired simulation
