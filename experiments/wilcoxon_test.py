@@ -19,4 +19,4 @@ statistic, p_value = wilcoxon(
 print(f"Mean improvement: {differences.mean():.2f} rolls")
 print(f"Median improvement: {np.median(differences):.2f} rolls")
 print(f"Wilcoxon statistic: {statistic:.2f}")
-print(f"P-value: {p_value:.5f}")
+print(f"P-value: {p_value:.5f}")    

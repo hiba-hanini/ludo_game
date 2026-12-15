@@ -5,3 +5,4 @@ tests/__pycache__
 mdp/__pycache__
 visuals/__pycache__
 experiments/__pycache__
+.coverage

@@ -1,5 +1,6 @@
 from game.actions import choose_token_to_move, get_legal_actions
 from game.states import GameState
+from game.config import NUMBER_OF_TOKENS, FINAL_POSITION
 import random
 
 def test_choose_token_to_move(monkeypatch):
@@ -10,7 +11,8 @@ def test_choose_token_to_move(monkeypatch):
     token = choose_token_to_move(state, 6)
     assert token == 1
 
-    state_moved = GameState(positions=(1, 1, 0, 0))
+    positions = [1] * NUMBER_OF_TOKENS
+    state_moved = GameState(positions=positions)
     monkeypatch.setattr('builtins.input', lambda _: '2')
     token = choose_token_to_move(state_moved, 3)
     assert token == 2
@@ -33,14 +35,17 @@ def test_choose_token_to_move(monkeypatch):
 
 
 def test_get_legal_actions():
-    state = GameState(positions=(0, 1, 2, 3))
-    legal_actions = get_legal_actions(state, 1)
-    assert legal_actions == [2, 3, 4]
+    positions = [0] + [random.randint(1, FINAL_POSITION - 1) for _ in range(NUMBER_OF_TOKENS - 1)] # first token is at position 0, others randomly placed
+    state = GameState(positions=positions)
+    legal_actions = get_legal_actions(state, 1) # all tokens can move except the first one
+    assert legal_actions == [i+1 for i in range(NUMBER_OF_TOKENS) if positions[i] != 0]
 
-    state = GameState(positions=(0, 0, 0, 0))
+    positions = tuple(0 for _ in range(NUMBER_OF_TOKENS))
+    state = GameState(positions=positions)
     legal_actions = get_legal_actions(state, 6)
-    assert legal_actions == [1, 2, 3, 4]
+    assert legal_actions ==  [i+1 for i in range(NUMBER_OF_TOKENS)]
 
-    state = GameState(positions=(57, 57, 57, 56))
+    positions = tuple(FINAL_POSITION-1 for _ in range(NUMBER_OF_TOKENS) )
+    state = GameState(positions=positions)
     legal_actions = get_legal_actions(state, 4)
     assert legal_actions == []

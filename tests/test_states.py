@@ -12,80 +12,108 @@ def test_wrong_initialization():
         assert str(e) == f"Expected {NUMBER_OF_TOKENS} positions, got {NUMBER_OF_TOKENS - 1}"
 
     try:
-        GameState(positions=(INITIAL_POSITION, INITIAL_POSITION, INITIAL_POSITION, "a"))
+        GameState(positions=(INITIAL_POSITION,) * (NUMBER_OF_TOKENS - 1) + ("a",))
     except AssertionError as e:
         assert str(e) == "All positions must be integers."
 
     try:
-        GameState(positions=(INITIAL_POSITION, INITIAL_POSITION, INITIAL_POSITION, FINAL_POSITION + 1))
+        GameState(positions=(INITIAL_POSITION,) * (NUMBER_OF_TOKENS - 1) + (FINAL_POSITION + 1,))
     except AssertionError as e:
         assert str(e) == f"All positions must be between {INITIAL_POSITION} and {FINAL_POSITION}."
 
 def test_equality():
-    state1 = GameState(positions=(1, 2, 3, 4))
-    state2 = GameState(positions=(1, 2, 3, 4))
-    state3 = GameState(positions=(4, 3, 2, 1))
+    positions = tuple(range(1, NUMBER_OF_TOKENS + 1))
+    state1 = GameState(positions=positions)
+    state2 = GameState(positions=positions)
+    state3 = GameState(positions=positions[::-1])
 
     assert state1 == state2
     assert state1 != state3
 
 
+
 def test_state_hashing():
-    s1 = GameState((5, 10, 15, 0))
-    s2 = GameState((5, 10, 15, 0))
+    positions = tuple(range(1, NUMBER_OF_TOKENS + 1))
+    s1 = GameState(positions=positions)
+    s2 = GameState(positions=positions)
 
-    states = {s1, s2}
-
-    assert len(states) == 1
+    assert len({s1, s2}) == 1
 
 def test_state_repr():
-    state = GameState(positions=(1, 2, 3, 4))
-    expected_repr = "GameState : Token 1: 1 Token 2: 2 Token 3: 3 Token 4: 4"
-    assert repr(state) == expected_repr
-
+    positions = tuple(range(1, NUMBER_OF_TOKENS + 1))
+    state = GameState(positions=positions)
+    expected = "GameState :" + "".join(
+        f" Token {i + 1}: {pos}" for i, pos in enumerate(positions)
+    )
+    assert repr(state) == expected
 
 def test_get_state():
-    state = GameState(positions=(1, 2, 3, 4))
-    assert state.get_state() == (1, 2, 3, 4)
+    positions = tuple(range(1, NUMBER_OF_TOKENS + 1))
+    assert GameState(positions=positions).get_state() == positions
+
 
 def test_get_all_possible_states():
-    state = GameState(positions=(0, 1, 2, 3))
+    state = GameState(positions=(1,) * NUMBER_OF_TOKENS)
     possible_states = state.get_all_possible_states(1)
 
-    expected_states = [
-        GameState(positions=(0, 2, 2, 3)),
-        GameState(positions=(0, 1, 3, 3)),
-        GameState(positions=(0, 1, 2, 4)),
-    ]
+    expected_states = []
+    for i in range(NUMBER_OF_TOKENS):
+        positions = [1] * NUMBER_OF_TOKENS
+        positions[i] = 2
+        expected_states.append(GameState(positions=tuple(positions)))
 
-    assert all(state in possible_states for state in expected_states)
+    assert len(possible_states) == NUMBER_OF_TOKENS
+    assert set(possible_states) == set(expected_states)
+
 
 def test_move_token():
-    state = GameState(positions=(5, 0, 0, 0))
+    state = GameState(positions=(5,) * NUMBER_OF_TOKENS)
     new_state = state.move_token(1, 3)
 
-    assert new_state.positions == (8, 0, 0, 0)
+    assert new_state.positions[0] == 8
+    assert new_state.positions[1:] == state.positions[1:]
+
+
+def test_move_token_does_not_mutate_original():
+    state = GameState(positions=(5,) * NUMBER_OF_TOKENS)
+    state.move_token(1, 3)
+
+    assert state.positions[0] == 5
 
 
 def test_exit_base():
     state = GameState()
     new_state = state.move_token(1, 6)
 
-    assert new_state.positions == (1, 0, 0, 0)
+    assert new_state.positions[0] == 1
+    assert new_state.positions[1:] == (INITIAL_POSITION,) * (NUMBER_OF_TOKENS - 1)
 
 
 def test_final_state():
-    state = GameState(positions=(57, 57, 57, 57))
+    state = GameState(positions=(FINAL_POSITION,) * NUMBER_OF_TOKENS)
     assert state.is_final_state() is True
 
 
 def test_non_final_state():
-    state = GameState(positions=(57, 57, 57, 0))
+    positions = (FINAL_POSITION,) * (NUMBER_OF_TOKENS - 1) + (INITIAL_POSITION,)
+    state = GameState(positions=positions)
     assert state.is_final_state() is False
 
+
 def test_illegal_move():
-    state = GameState(positions=(57, 57, 57, 0))
+    state = GameState(positions=(FINAL_POSITION,) * NUMBER_OF_TOKENS)
     try:
-        state.move_token(4, 3)
+        state.move_token(1, 3)
     except ValueError as e:
-        assert str(e) == "Token 4 cannot be moved with dice roll 3."
+        assert str(e) == "Token 1 cannot be moved with dice roll 3."
+
+
+def test_get_all_states():
+    state = GameState()
+    all_states = state.get_all_states()
+
+    expected_number_of_states = (FINAL_POSITION - INITIAL_POSITION + 1) ** NUMBER_OF_TOKENS
+    assert len(all_states) == expected_number_of_states
+
+    # Check that all states are unique
+    assert len(set(all_states)) == expected_number_of_states
