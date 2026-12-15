@@ -49,3 +49,5 @@ def test_get_legal_actions():
     state = GameState(positions=positions)
     legal_actions = get_legal_actions(state, 4)
     assert legal_actions == []
+
+
