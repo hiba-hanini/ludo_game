@@ -1,4 +1,4 @@
-from utils import initialize_policy, Q_fct, norme_infinie, initialize_V, extract_policy, bellman_backward
+from mdp.utils import initialize_policy, Q_fct, norme_infinie, initialize_V, extract_policy, bellman_backward
 from game.config import DICE_FACES
 
 

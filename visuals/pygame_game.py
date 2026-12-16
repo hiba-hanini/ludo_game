@@ -18,6 +18,7 @@ from game.actions import get_legal_actions
 from game.config import DICE_FACES, FINAL_POSITION, NUMBER_OF_TOKENS
 from game.states import GameState
 from mdp.value_iteration import value_iteration
+from mdp.policy_iteration import policy_iteration
 from visuals.layout import (
     compute_arm_length,
     compute_token_pixel_positions,
@@ -50,8 +51,9 @@ RESTART_COLOR = (90, 98, 110)
 class LudoGameController:
     """Manages game state and user/AI interactions via game/ rules."""
 
-    def __init__(self, ai_mode: bool = False) -> None:
+    def __init__(self, ai_mode: bool = False, algorithm:str = "PI") -> None:
         self.ai_mode: bool = ai_mode
+        self.algorithm = algorithm.upper()
         self.policy: Optional[Dict[GameState, Dict[int, Optional[int]]]] = None
         self.state: GameState = GameState()
         self.dice_roll: Optional[int] = None
@@ -61,12 +63,16 @@ class LudoGameController:
         if self.ai_mode:
             self._init_ai_policy()
 
+
     def _init_ai_policy(self) -> None:
-        all_states = self.state.get_all_states()
-        values, self.policy, iters = value_iteration(all_states, epsilon=1e-6)
-        self.message = (
-            f"AI ready ({iters} iters, E[turns]={-values[self.state]:.2f}). Press SPACE!"
-        )
+            all_states = self.state.get_all_states()
+            if self.algorithm=="PI":
+                values, self.policy, iters = policy_iteration(all_states, epsilon=1e-6)
+            if self.algorithm=="VI":
+                values, self.policy, iters = value_iteration(all_states, epsilon=1e-6)
+            self.message = (
+                f"AI ready ({iters} iters, E[turns]={-values[self.state]:.2f}). Press SPACE!"
+            )
 
     def toggle_ai_mode(self) -> None:
         self.ai_mode = not self.ai_mode
@@ -298,7 +304,16 @@ def main() -> None:
     clock = pygame.time.Clock()
 
     ai_mode = "--ai" in sys.argv
-    controller = LudoGameController(ai_mode=ai_mode)
+    if "--vi" in sys.argv:
+        algorithm = "VI"
+    else:
+        algorithm = "PI"
+
+    controller = LudoGameController(
+        ai_mode=ai_mode,
+        algorithm=algorithm
+    )
+
     renderer = LudoRenderer(screen)
 
     running = True
