@@ -11,10 +11,13 @@ import pygame
 
 import game.config as config
 from game.actions import get_legal_actions
-from game.config import DICE_FACES, NUMBER_OF_TOKENS
+from game.config import DICE_FACES, NUMBER_OF_TOKENS, FINAL_POSITION
 from game.states_optim import GameState
+
 from mdp.value_iteration import value_iteration
 from mdp.policy_iteration import policy_iteration
+from mdp.exact_dp import solve
+
 from visuals.layout import (
     compute_arm_length,
     compute_token_pixel_positions,
@@ -66,8 +69,10 @@ class LudoGameController:
                 values, self.policy, iters = policy_iteration(all_states, epsilon=1e-6)
             if self.algorithm=="VI":
                 values, self.policy, iters = value_iteration(all_states, epsilon=1e-6)
+            if self.algorithm== "DIRECT":
+                values, self.policy = solve(num_tokens=NUMBER_OF_TOKENS, final_position=FINAL_POSITION)
             self.message = (
-                f"AI ready ({iters} iters, E[turns]={-values[self.state]:.2f}). Press SPACE!"
+                f"AI ready. Press SPACE!"
             )
 
     def toggle_ai_mode(self) -> None:
@@ -93,13 +98,33 @@ class LudoGameController:
         if not self.legal_actions:
             self.message = f"Rolled {self.dice_roll}: No legal moves available. Roll again!"
             self.dice_roll = None
+        # elif self.ai_mode and self.policy is not None:
+        #     best_token = self.policy[self.state][self.dice_roll]
+        #     if best_token is not None:
+        #         rolled = self.dice_roll
+        #         self.select_token(best_token)
+        #         if not self.state.is_final_state():
+        #             self.message = f"AI rolled {rolled} -> moved T{best_token}."
+        
         elif self.ai_mode and self.policy is not None:
-            best_token = self.policy[self.state][self.dice_roll]
-            if best_token is not None:
+            canonical_state = tuple(sorted(self.state.positions))
+
+            best_position = self.policy[canonical_state][self.dice_roll]
+
+            if best_position is not None:
+                # Convert position -> token_id
+                best_token = next(
+                    token_id
+                    for token_id in self.legal_actions
+                    if self.state.positions[token_id - 1] == best_position
+                )
+
                 rolled = self.dice_roll
                 self.select_token(best_token)
+
                 if not self.state.is_final_state():
                     self.message = f"AI rolled {rolled} -> moved T{best_token}."
+        
         else:
             tokens_str = ", ".join(f"T{t}" for t in self.legal_actions)
             self.message = f"Rolled {self.dice_roll}: Click a highlighted token ({tokens_str})."
@@ -302,8 +327,11 @@ def main() -> None:
     ai_mode = "--ai" in sys.argv
     if "--vi" in sys.argv:
         algorithm = "VI"
-    else:
+    elif "--pi" in sys.argv:
         algorithm = "PI"
+    else:
+        algorithm= "DIRECT"
+
 
     controller = LudoGameController(
         ai_mode=ai_mode,
