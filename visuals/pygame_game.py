@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from itertools import product
 import math
 import random
 import sys
@@ -10,13 +9,10 @@ from typing import Dict, List, Optional, Tuple
 
 import pygame
 
-import game.actions as actions_mod
 import game.config as config
-import game.rules as rules
-import game.states as states_mod
 from game.actions import get_legal_actions
-from game.config import DICE_FACES, FINAL_POSITION, NUMBER_OF_TOKENS
-from game.states import GameState
+from game.config import DICE_FACES, NUMBER_OF_TOKENS
+from game.states_optim import GameState
 from mdp.value_iteration import value_iteration
 from mdp.policy_iteration import policy_iteration
 from visuals.layout import (
