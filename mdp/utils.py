@@ -18,7 +18,7 @@ def L_operator(V):
 
 
 def norme_infinie(V1, V2):
-    """Compute the L1 distance between two value functions V1 and V2."""
+    """Compute the sup norm between two value functions V1 and V2."""
     return max(abs(V1[state] - V2[state]) for state in V1)
 
 

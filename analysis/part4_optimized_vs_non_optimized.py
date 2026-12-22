@@ -3,9 +3,9 @@
 from itertools import combinations_with_replacement, product
 import sys
 import time
-from pathlib import Path
+# from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+# sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import game.actions as actions_mod
 import game.config as config
@@ -73,7 +73,7 @@ def run_benchmark(board_size: int, num_tokens: int) -> None:
 
 
 def main() -> None:
-    for board_size, num_tokens in [(4, 2), (5,2), (6,3)]:
+    for board_size, num_tokens in [(4, 2), (5,2), (6,3) ]:
         run_benchmark(board_size, num_tokens)
 
 

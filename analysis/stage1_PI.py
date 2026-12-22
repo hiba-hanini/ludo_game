@@ -15,22 +15,22 @@ def simulation(policy_vi, policy_pi, max_rolls=10000):
     total_rolls_VI = 0
     total_rolls_PI = 0
 
-    while (not current_state_VI.is_final_state()
-           or not current_state_PI.is_final_state()):
+    while (not current_state_VI.is_final_state() # type: ignore
+           or not current_state_PI.is_final_state()): # type: ignore
 
         dice = random.randint(1, 6)
 
-        if not current_state_VI.is_final_state():
+        if not current_state_VI.is_final_state(): # type: ignore
             total_rolls_VI += 1
             action = policy_vi.get(current_state_VI, {}).get(dice)
             if action is not None:
-                current_state_VI = current_state_VI.move_token(action, dice)
+                current_state_VI = current_state_VI.move_token(action, dice) # type: ignore
 
-        if not current_state_PI.is_final_state():
+        if not current_state_PI.is_final_state(): # type: ignore
             total_rolls_PI += 1
             action = policy_pi.get(current_state_PI, {}).get(dice)
             if action is not None:
-                current_state_PI = current_state_PI.move_token(action, dice)
+                current_state_PI = current_state_PI.move_token(action, dice) # type: ignore
 
     return total_rolls_VI, total_rolls_PI
 
