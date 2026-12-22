@@ -50,7 +50,7 @@ RESTART_COLOR = (90, 98, 110)
 class LudoGameController:
     """Manages game state and user/AI interactions via game/ rules."""
 
-    def __init__(self, ai_mode: bool = False, algorithm:str = "PI") -> None:
+    def __init__(self, ai_mode: bool = False, algorithm:str = "DIRECT") -> None:
         self.ai_mode: bool = ai_mode
         self.algorithm = algorithm.upper()
         self.policy: Optional[Dict[GameState, Dict[int, Optional[int]]]] = None
@@ -70,7 +70,7 @@ class LudoGameController:
             if self.algorithm=="VI":
                 values, self.policy, iters = value_iteration(all_states, epsilon=1e-6)
             if self.algorithm== "DIRECT":
-                values, self.policy = solve(num_tokens=NUMBER_OF_TOKENS, final_position=FINAL_POSITION)
+                values, self.policy = solve(num_tokens=NUMBER_OF_TOKENS, final_pos=FINAL_POSITION)
             self.message = (
                 f"AI ready. Press SPACE!"
             )
